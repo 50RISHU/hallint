@@ -12,7 +12,7 @@
 [![npm](https://img.shields.io/npm/v/@asyncinnovator/hallint?color=crimson&label=core)](https://www.npmjs.com/package/@asyncinnovator/hallint)
 [![npm](https://img.shields.io/npm/v/@asyncinnovator/hallint-cli?color=crimson&label=cli)](https://www.npmjs.com/package/@asyncinnovator/hallint-cli)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Asyncinnovator/hallint/blob/main/LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
 [![CI](https://github.com/Asyncinnovator/hallint/actions/workflows/ci.yml/badge.svg)](https://github.com/Asyncinnovator/hallint/actions)
 
 ---
@@ -65,7 +65,7 @@ npm install @asyncinnovator/hallint
 npx @asyncinnovator/hallint-cli ./src
 ```
 
-**Requirements:** Node.js >= 18
+**Requirements:** Node.js >= 20
 
 ### Command not found?
 
@@ -151,6 +151,9 @@ npx @asyncinnovator/hallint-cli ./src --no-color
 | `--rules` | Rule set: `recommended` or `all` | `recommended` |
 | `--min-severity` | Minimum severity: `critical` `high` `medium` `low` `info` | `info` |
 | `--no-color` | Disable colored output | off |
+| `--llm <provider>` | Explain findings with `openai`, `anthropic` or `ollama`. Reads `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`; sends flagged lines to the provider | off |
+| `--llm-model <name>` | Model to use with the provider | provider default |
+| `--no-config` | Skip loading `hallint.config.{ts,mjs,js,cjs}` | off |
 | `--help` | Show help | |
 | `--version` | Show version | |
 
@@ -389,6 +392,8 @@ Unclosed `hallint-disable-block` suppresses to end of file.
 ---
 
 ## Public Route Allowlist
+
+> The CLI loads `hallint.config.{ts,mjs,js,cjs}` from the current directory, so `publicRoutes` and other settings apply there too. Command-line flags win over the file. The config is executed as code: pass `--no-config` when scanning code you don't trust.
 
 Declare intentionally public routes once in config — no per-route comments needed:
 
