@@ -8,6 +8,16 @@ Entries for v0.2.0 and earlier were published as two packages (`@asyncinnovator/
 
 ---
 
+## [0.3.1] — 2026-12-06
+
+`@asyncinnovator/hallint v0.3.1`
+
+### Fixes
+
+- **README on npm:** the 0.3.0 package was published with the old README, which still told people to install the deprecated `@asyncinnovator/hallint-cli`. The README in this release shows the single-package install instructions. There are no code changes since 0.3.0.
+
+---
+
 ## [0.3.0] — 2026-12-06
 
 `@asyncinnovator/hallint v0.3.0`
