@@ -9,8 +9,7 @@
 
 **Static analysis for AI-generated code.** Catch the security vulnerabilities that Copilot, Cursor, and other AI coding assistants consistently leave behind — before they reach production.
 
-[![npm](https://img.shields.io/npm/v/@asyncinnovator/hallint?color=crimson&label=core)](https://www.npmjs.com/package/@asyncinnovator/hallint)
-[![npm](https://img.shields.io/npm/v/@asyncinnovator/hallint-cli?color=crimson&label=cli)](https://www.npmjs.com/package/@asyncinnovator/hallint-cli)
+[![npm](https://img.shields.io/npm/v/@asyncinnovator/hallint?color=crimson&label=npm)](https://www.npmjs.com/package/@asyncinnovator/hallint)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Asyncinnovator/hallint/blob/main/LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
 [![CI](https://github.com/Asyncinnovator/hallint/actions/workflows/ci.yml/badge.svg)](https://github.com/Asyncinnovator/hallint/actions)
@@ -56,14 +55,18 @@ hallint targets these patterns specifically, with rules tuned to what AI assista
 
 ```bash
 # Global install — enables the `hallint` command in any terminal
-npm install -g @asyncinnovator/hallint-cli
+npm install -g @asyncinnovator/hallint
 
-# Core library — import in your own tooling
-npm install @asyncinnovator/hallint
+# Project install — use it in code or from an npm script
+npm install --save-dev @asyncinnovator/hallint
 
 # Run without installing
-npx @asyncinnovator/hallint-cli ./src
+npx @asyncinnovator/hallint ./src
 ```
+
+One package does both jobs: the `hallint` command and the library (`import { scan } from '@asyncinnovator/hallint'`).
+
+> **Upgrading from `@asyncinnovator/hallint-cli`?** It is deprecated and merged into `@asyncinnovator/hallint`. Run `npm uninstall -g @asyncinnovator/hallint-cli`, then `npm install -g @asyncinnovator/hallint`.
 
 **Requirements:** Node.js >= 20
 
@@ -73,8 +76,8 @@ If `hallint ./src` throws `command not found` or a PowerShell `CommandNotFoundEx
 
 | Approach | Command |
 |---|---|
-| Global install | `npm install -g @asyncinnovator/hallint-cli` |
-| npx (no install) | `npx @asyncinnovator/hallint-cli ./src` |
+| Global install | `npm install -g @asyncinnovator/hallint` |
+| npx (no install) | `npx @asyncinnovator/hallint ./src` |
 | npm script | add `"lint:ai": "hallint ./src"` to `package.json` scripts, run `npm run lint:ai` |
 | Local bin (Windows) | `.\node_modules\.bin\hallint .\src` |
 
@@ -123,25 +126,25 @@ Summary: 4 issue(s) in 3 file(s) — 58ms
 ### Scan with glob pattern
 
 ```bash
-npx @asyncinnovator/hallint-cli "./src/**/*.ts"
+npx @asyncinnovator/hallint "./src/**/*.ts"
 ```
 
 ### Only show high and critical issues
 
 ```bash
-npx @asyncinnovator/hallint-cli ./src --min-severity high
+npx @asyncinnovator/hallint ./src --min-severity high
 ```
 
 ### Run all rules (includes noisier heuristic rules)
 
 ```bash
-npx @asyncinnovator/hallint-cli ./src --rules all
+npx @asyncinnovator/hallint ./src --rules all
 ```
 
 ### Disable color output (for logs / CI)
 
 ```bash
-npx @asyncinnovator/hallint-cli ./src --no-color
+npx @asyncinnovator/hallint ./src --no-color
 ```
 
 ### Options
@@ -520,7 +523,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx @asyncinnovator/hallint-cli ./src --min-severity high
+      - run: npx @asyncinnovator/hallint ./src --min-severity high
 ```
 
 ---
@@ -531,8 +534,8 @@ Each rule is a single file (~30–50 lines) with a `bad.ts` and `good.ts` fixtur
 
 1. Fork the repo
 2. `git checkout -b feat/rule-your-rule-name`
-3. Add your rule in `packages/core/src/rules/index.ts`
-4. Add fixtures in `packages/core/tests/fixtures/your-rule-name/`
+3. Add your rule in `src/rules/index.ts`
+4. Add fixtures in `tests/fixtures/your-rule-name/`
 5. `npm test`
 6. Open a PR
 
