@@ -2,10 +2,49 @@
 
 All notable changes to hallint are documented here.
  
-hallint is a monorepo with two independently versioned packages:
-- `@asyncinnovator/hallint` — core library (rules, scanner, types)
-- `@asyncinnovator/hallint-cli` — CLI wrapper around the core
-Each GitHub release tag (e.g. `v0.1.6`) represents a shipping milestone. The core and CLI packages may have different version numbers within the same release — both are listed in each entry so you know exactly what was published.
+From v0.3.0, hallint is a single package, `@asyncinnovator/hallint`. It provides both the `hallint` command and the library, and every release has one version number. Each GitHub release tag (e.g. `v0.3.0`) matches that version.
+
+Entries for v0.2.0 and earlier were published as two packages (`@asyncinnovator/hallint` core and `@asyncinnovator/hallint-cli`), and list both versions.
+
+---
+
+## [0.3.0] — 2026-12-06
+
+`@asyncinnovator/hallint v0.3.0`
+
+### Breaking Changes
+
+- **One package instead of two.** The CLI is now part of `@asyncinnovator/hallint`, so installing it gives you both the `hallint` command and the library. Library imports are unchanged. `@asyncinnovator/hallint-cli` is deprecated and will not get new releases. If you installed it globally, run `npm uninstall -g @asyncinnovator/hallint-cli` first, then `npm install -g @asyncinnovator/hallint`.
+- **Node.js 20 or newer is required.** Node 18 is no longer supported.
+- **Some scans will report more issues.** The fixes below close gaps that let real problems pass, so CI may fail on code that was clean before. For example, a route at `/auth/login` no longer counts as protected just because its path contains `auth`.
+
+### New Features
+
+- **The CLI loads `hallint.config.{ts,mjs,js,cjs}`** from the current directory, so `publicRoutes` and other settings now apply on the command line. Flags override the file. Use `--no-config` to skip it. The config file is executed as code, so use `--no-config` when scanning untrusted code.
+- **`--llm <openai|anthropic|ollama>` and `--llm-model <name>`** add plain-English explanations to findings (shown as `why:`). API keys are read from `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. The LLM layer is still opt-in, and it never changes the exit code.
+
+### Fixes
+
+- **missing-auth-check:** a route no longer borrows auth or `// public` markers from the route next to it. A marker now counts only on the route's own line or in the comments directly above it. `router.use(auth)` is honored anywhere above the route, limited to the same router and path prefix. Auth words in paths or comments are ignored.
+- **swallowed-error:** now catches `catch {}` without a binding, one-line empty catches followed by more code, a brace on the next line, and empty `.catch()` handlers. Comments, strings and regexes no longer confuse it.
+- **auth-masking:** now catches `catch {}` without a binding, logging and then calling `next()`, and `return true`. `next(err)` and `return false` count as rejecting.
+- **LLM layer:** long token-like strings are masked in the flagged line before it is sent to a provider, and provider calls time out after 60 seconds.
+
+### Security
+
+- Updated dependencies. `npm audit` now reports 0 vulnerabilities, down from 21 (1 critical, 6 high). This includes `glob` 15 and ESLint 10.
+
+### Internal
+
+- Single-package layout (`src/`, `tests/`) and 65 tests.
+- CI runs lint, typecheck, tests and build on Node 20, 22 and 24 for every pull request.
+- Pushing a `vX.Y.Z` tag runs the same checks and publishes to npm through trusted publishing. The tag must match the `version` in `package.json`.
+
+### Known Limitations
+
+- Routes that use a named handler (`router.delete('/x', deleteUsers)`) are not checked by `missing-auth-check`.
+- A multi-line `router.use(...)` is not recognized as mounted auth.
+- A fallback such as `verifyToken(t).catch(() => ({ admin: true }))` is not flagged.
 
 ---
 
